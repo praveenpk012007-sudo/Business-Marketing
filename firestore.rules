@@ -1,0 +1,162 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      function isValidUser(d) {
+        return d.keys().hasOnly(['uid', 'displayName', 'centreName', 'demoSeeded', 'createdAt', 'updatedAt'])
+          && d.uid == request.auth.uid
+          && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 100
+          && d.centreName is string && d.centreName.size() >= 1 && d.centreName.size() <= 120
+          && d.demoSeeded is bool
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      allow get: if userId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+      allow list: if false;
+      allow create, update: if userId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && request.auth.uid == userId
+        && isValidUser(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && (
+          (resource == null && request.resource.data.createdAt == request.time) ||
+          (resource != null
+            && request.resource.data.uid == resource.data.uid
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'centreName', 'demoSeeded', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    match /leads/{leadId} {
+      function isValidLead(d) {
+        return d.keys().hasOnly([
+            'ownerId', 'name', 'phone', 'email', 'courseInterest', 'source',
+            'stage', 'budgetFit', 'urgency', 'demoAttended', 'inboundReplies',
+            'contactCount', 'lastContactDate', 'nextFollowUpDate',
+            'preferredChannel', 'preferredLanguage', 'notes', 'isDemo',
+            'score', 'label', 'topReasons', 'suggestedAction',
+            'suggestedActionReason', 'createdAt', 'updatedAt'
+          ])
+          && d.ownerId == request.auth.uid
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 100
+          && d.phone is string && d.phone.size() >= 7 && d.phone.size() <= 25
+          && d.email is string && d.email.size() <= 120
+          && d.courseInterest is string && d.courseInterest.size() >= 2 && d.courseInterest.size() <= 100
+          && d.source in ['walk_in', 'referral', 'website', 'instagram_ad', 'whatsapp_inquiry', 'school_seminar']
+          && d.stage in ['new', 'contacted', 'demo_attended', 'fee_discussed', 'enrolled', 'lost']
+          && d.budgetFit in ['high', 'medium', 'low']
+          && d.urgency in ['immediate', 'within_month', 'exploring']
+          && d.demoAttended is bool
+          && d.inboundReplies is int && d.inboundReplies >= 0 && d.inboundReplies <= 100
+          && d.contactCount is int && d.contactCount >= 0 && d.contactCount <= 500
+          && d.lastContactDate is string && d.lastContactDate.size() <= 10
+          && d.nextFollowUpDate is string && d.nextFollowUpDate.size() <= 10
+          && d.preferredChannel in ['call', 'whatsapp', 'email']
+          && d.preferredLanguage in ['english', 'tamil', 'tanglish']
+          && d.notes is string && d.notes.size() <= 500
+          && d.isDemo is bool
+          && d.score is int && d.score >= 0 && d.score <= 100
+          && d.label in ['Hot', 'Warm', 'Cold']
+          && d.topReasons is list && d.topReasons.size() <= 3
+          && (d.topReasons.size() == 0 || (d.topReasons[0] is string && d.topReasons[0].size() <= 160))
+          && d.suggestedAction in ['call', 'whatsapp', 'email', 'wait']
+          && d.suggestedActionReason is string && d.suggestedActionReason.size() <= 200
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      allow get: if leadId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && resource.data.ownerId == request.auth.uid;
+      allow list: if request.auth != null && request.auth.token.email_verified == true
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create, update: if leadId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && isValidLead(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && (
+          (resource == null && request.resource.data.createdAt == request.time) ||
+          (resource != null
+            && resource.data.ownerId == request.auth.uid
+            && request.resource.data.ownerId == resource.data.ownerId
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.isDemo == resource.data.isDemo
+            && request.resource.data.contactCount >= resource.data.contactCount
+            && request.resource.data.contactCount <= resource.data.contactCount + 1
+            && (
+              (!(resource.data.stage in ['enrolled', 'lost']) &&
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                  'name', 'phone', 'email', 'courseInterest', 'source', 'stage',
+                  'budgetFit', 'urgency', 'demoAttended', 'inboundReplies',
+                  'contactCount', 'lastContactDate', 'nextFollowUpDate',
+                  'preferredChannel', 'preferredLanguage', 'notes', 'score',
+                  'label', 'topReasons', 'suggestedAction',
+                  'suggestedActionReason', 'updatedAt'
+                ])) ||
+              ((resource.data.stage in ['enrolled', 'lost']) &&
+                !(request.resource.data.stage in ['enrolled', 'lost']) &&
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                  'stage', 'score', 'label', 'topReasons', 'suggestedAction',
+                  'suggestedActionReason', 'updatedAt'
+                ]))
+            ))
+        );
+
+      allow delete: if leadId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /leads/{leadId}/activities/{activityId} {
+      function isValidActivity(d) {
+        return d.keys().hasOnly([
+            'ownerId', 'leadId', 'channel', 'outcome', 'summary',
+            'draftReviewed', 'language', 'createdAt'
+          ])
+          && d.ownerId == request.auth.uid
+          && d.leadId == leadId
+          && d.channel in ['call', 'whatsapp', 'email', 'note']
+          && d.outcome in ['connected', 'no_answer', 'replied', 'sent_followup', 'demo_booked', 'note']
+          && d.summary is string && d.summary.size() >= 1 && d.summary.size() <= 500
+          && d.draftReviewed is bool
+          && d.language in ['english', 'tamil', 'tanglish', 'none']
+          && d.createdAt is timestamp;
+      }
+
+      allow get: if leadId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && activityId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && resource.data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/leads/$(leadId)).data.ownerId == request.auth.uid;
+
+      allow list: if leadId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && resource.data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/leads/$(leadId)).data.ownerId == request.auth.uid;
+
+      allow create: if leadId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && activityId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && isValidActivity(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/leads/$(leadId)).data.ownerId == request.auth.uid;
+
+      allow update: if false;
+
+      allow delete: if leadId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && activityId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && request.auth != null && request.auth.token.email_verified == true
+        && resource.data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/leads/$(leadId)).data.ownerId == request.auth.uid;
+    }
+  }
+}

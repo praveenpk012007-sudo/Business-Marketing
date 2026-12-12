@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Coaching centre staff profile and workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "centreName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "demoSeeded": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "centreName", "demoSeeded", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Prospective student lead managed by a coaching centre staff member.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "courseInterest": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "source": {
+          "type": "string",
+          "enum": ["walk_in", "referral", "website", "instagram_ad", "whatsapp_inquiry", "school_seminar"]
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["new", "contacted", "demo_attended", "fee_discussed", "enrolled", "lost"]
+        },
+        "budgetFit": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["immediate", "within_month", "exploring"]
+        },
+        "demoAttended": {
+          "type": "boolean"
+        },
+        "inboundReplies": {
+          "type": "integer"
+        },
+        "contactCount": {
+          "type": "integer"
+        },
+        "lastContactDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "nextFollowUpDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "preferredChannel": {
+          "type": "string",
+          "enum": ["call", "whatsapp", "email"]
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["english", "tamil", "tanglish"]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "label": {
+          "type": "string",
+          "enum": ["Hot", "Warm", "Cold"]
+        },
+        "topReasons": {
+          "type": "array"
+        },
+        "suggestedAction": {
+          "type": "string",
+          "enum": ["call", "whatsapp", "email", "wait"]
+        },
+        "suggestedActionReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "phone",
+        "email",
+        "courseInterest",
+        "source",
+        "stage",
+        "budgetFit",
+        "urgency",
+        "demoAttended",
+        "inboundReplies",
+        "contactCount",
+        "lastContactDate",
+        "nextFollowUpDate",
+        "preferredChannel",
+        "preferredLanguage",
+        "notes",
+        "isDemo",
+        "score",
+        "label",
+        "topReasons",
+        "suggestedAction",
+        "suggestedActionReason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeadActivity": {
+      "title": "LeadActivity",
+      "description": "Contact history log entry under a lead document.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "leadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["call", "whatsapp", "email", "note"]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["connected", "no_answer", "replied", "sent_followup", "demo_booked", "note"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "draftReviewed": {
+          "type": "boolean"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["english", "tamil", "tanglish", "none"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "leadId",
+        "channel",
+        "outcome",
+        "summary",
+        "draftReviewed",
+        "language",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private staff profile and demo-seeding flag owned strictly by {userId}."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Prospective student leads strictly scoped to ownerId == request.auth.uid."
+    },
+    "/leads/{leadId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/LeadActivity" },
+      "description": "Append-only contact history subcollection gated by parent lead ownership."
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "modelVersion": "demo-logreg-v1",
+  "isDemoWeights": true,
+  "notice": "DEMO WEIGHTS ONLY: Replace intercept and feature weights with logistic regression coefficients trained on your coaching centre's historical enrollment outcomes.",
+  "intercept": -1.35,
+  "thresholds": {
+    "hot": 70,
+    "warm": 40
+  },
+  "weights": {
+    "demoAttended": {
+      "weight": 1.65,
+      "label": "Attended free demo class"
+    },
+    "stage": {
+      "new": 0.0,
+      "contacted": 0.35,
+      "demo_attended": 0.85,
+      "fee_discussed": 1.35,
+      "enrolled": 3.5,
+      "lost": -3.5
+    },
+    "budgetFit": {
+      "high": 1.1,
+      "medium": 0.25,
+      "low": -0.95
+    },
+    "urgency": {
+      "immediate": 1.2,
+      "within_month": 0.45,
+      "exploring": -0.65
+    },
+    "source": {
+      "referral": 1.05,
+      "walk_in": 0.85,
+      "school_seminar": 0.55,
+      "whatsapp_inquiry": 0.45,
+      "website": 0.25,
+      "instagram_ad": -0.15
+    },
+    "inboundReplies": {
+      "weightPerUnit": 0.48,
+      "maxCap": 5,
+      "label": "Inbound replies from student/parent"
+    },
+    "daysSinceLastContact": {
+      "weightPerDay": -0.075,
+      "baselineDays": 3,
+      "maxCap": 30,
+      "label": "Follow-up recency"
+    },
+    "contactCountPenalty": {
+      "threshold": 4,
+      "weightPerExtraAttempt": -0.22,
+      "label": "Repeated outreach without closing"
+    }
+  }
+}

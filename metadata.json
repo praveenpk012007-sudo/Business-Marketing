@@ -1,0 +1,6 @@
+{
+  "name": "LeadSense",
+  "description": "Lead scoring and multilingual follow-up assistant for coaching centres, helping staff decide whom to contact today, why, and what to say.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
